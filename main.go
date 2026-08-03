@@ -1,6 +1,8 @@
 package main
 
-import "time"
+import (
+	"sync"
+)
 
 // import "fmt"
 
@@ -17,8 +19,15 @@ func main() {
 
 		loadRecipients("./email.csv", recipientChannel)
 	}()
-	go emailWorker(1, recipientChannel)
-	// fmt.Println("Hello, World! Welcome to Go programming language.")
 
-	time.Sleep(3 * time.Second)
+	var wg = sync.WaitGroup{}
+
+	workerCount := 5
+
+	for i := 1; i < workerCount; i++ {
+		wg.Add(1)
+		go emailWorker(i, recipientChannel, &wg)
+	}
+
+	wg.Wait()
 }
